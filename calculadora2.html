@@ -1,0 +1,1414 @@
+<!DOCTYPE html>
+
+<html lang="es">
+
+<head>
+
+    <meta charset="UTF-8" />
+
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <title>Calculadora Educativa - Para Enseñanza Matemática</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Nunito:wght@400;700;900&family=Poppins:wght@400;600;700&display=swap"
+        rel="stylesheet" />
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
+
+    <!-- MathJax para visualización natural de matemáticas -->
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* MODO EDUCADOR: Paleta amigable diferenciada por función */
+        :root {
+            --fondo: linear-gradient(135deg, #e8f4f8 0%, #f0f0ff 50%, #e8f4f8 100%);
+            --superficie: #ffffff;
+            --borde: #d0e8f2;
+            --acento: #2196F3;
+            --acento2: #4CAF50;
+            --texto: #1a1a1a;
+            --pantalla: #f5f5f5;
+            --color-primos: #9C27B0;
+            --color-fibonacci: #FF9800;
+            --color-factores: #E91E63;
+            --color-binario: #00BCD4;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(135deg, rgba(232, 244, 248, 0.85) 0%, rgba(240, 240, 255, 0.85) 50%, rgba(232, 244, 248, 0.85) 100%), url('https://images.stockcake.com/public/6/4/a/64a33a8d-2c86-4e83-b6d8-b9609347500d_large/quiet-classroom-sunset-stockcake.jpg') center/cover fixed;
+            color: var(--texto);
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+            padding: 20px;
+        }
+
+        .container-main {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .calc-card {
+            background: var(--superficie);
+            border: 4px solid var(--acento);
+            border-radius: 20px;
+            padding: 30px;
+            width: 100%;
+            max-width: 420px;
+            box-shadow: 0 8px 32px rgba(33, 150, 243, 0.15), 0 2px 8px rgba(0, 0, 0, 0.08);
+            position: relative;
+            z-index: 1;
+        }
+
+        .calc-card::before {
+            content: '';
+            position: absolute;
+            top: -5px;
+            left: 20%;
+            right: 20%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, #2196F3, transparent);
+        }
+
+        .calc-header {
+            font-family: 'Poppins', sans-serif;
+            color: #2196F3;
+            font-size: 1.5rem;
+            text-align: center;
+            letter-spacing: 1px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            font-weight: 700;
+            text-shadow: none;
+        }
+
+        /* DISPLAY MEJORADO */
+        .display-box {
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.7) 0%, rgba(255, 255, 255, 0.7) 100%);
+            border: 2px solid #2196F3;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: right;
+            box-shadow: inset 0 2px 8px rgba(33, 150, 243, 0.1);
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-around;
+        }
+
+        #expresion {
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.9rem;
+            color: #666;
+            min-height: 20px;
+            text-shadow: none;
+            opacity: 0.8;
+        }
+
+        #pantalla {
+            font-family: 'Poppins', sans-serif;
+            font-size: 3rem;
+            color: #2196F3;
+            word-wrap: break-word;
+            text-shadow: none;
+            font-weight: 700;
+            letter-spacing: 2px;
+        }
+
+        #resultado-creativo {
+            font-size: 0.85rem;
+            color: #1565C0;
+            text-shadow: none;
+            min-height: 20px;
+            font-style: italic;
+            opacity: 0.85;
+            font-weight: 600;
+        }
+
+        /* GRID DE BOTONES */
+        .grid-teclado {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .btn-calc {
+            height: 70px;
+            border-radius: 15px;
+            border: 2px solid transparent;
+            font-size: 1.4rem;
+            font-weight: 900;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            user-select: none;
+            position: relative;
+            overflow: hidden;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* BOTONES NUMÉRICOS - MÁS DESTACADOS */
+        .btn-num {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 50%, #3d8b40 100%);
+            color: #ffffff;
+            border: 2px solid #4CAF50;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(76, 175, 80, 0.3);
+            font-size: 1.8rem;
+            position: relative;
+        }
+
+        .btn-num::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: radial-gradient(circle at 30% 30%, rgba(255, 255, 255, 0.15), transparent);
+            pointer-events: none;
+        }
+
+        .btn-num:hover {
+            box-shadow: 0 6px 20px rgba(76, 175, 80, 0.5);
+            transform: scale(1.08);
+            background: linear-gradient(135deg, #66BB6A 0%, #56a456 50%, #4CAF50 100%);
+        }
+
+        .btn-num:active {
+            transform: scale(0.92);
+            box-shadow: 0 2px 6px rgba(76, 175, 80, 0.3);
+        }
+
+        /* BOTONES DE OPERACIÓN */
+        .btn-op {
+            background: linear-gradient(135deg, #2196F3 0%, #1976D2 50%, #1565C0 100%);
+            color: #ffffff;
+            border: 2px solid #2196F3;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+            font-weight: 700;
+            font-size: 1.5rem;
+        }
+
+        .btn-op:hover {
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.5);
+            transform: scale(1.08);
+            background: linear-gradient(135deg, #42A5F5 0%, #2196F3 50%, #1976D2 100%);
+        }
+
+        .btn-op:active {
+            transform: scale(0.92);
+        }
+
+        /* BOTÓN LIMPIAR */
+        .btn-c {
+            background: linear-gradient(135deg, #E74C3C 0%, #C0392B 50%, #A93226 100%);
+            color: #ffffff;
+            border: 2px solid #E74C3C;
+            box-shadow: 0 4px 12px rgba(231, 76, 60, 0.3);
+            font-weight: 700;
+            font-size: 1.4rem;
+        }
+
+        .btn-c:hover {
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.5);
+            transform: scale(1.08);
+        }
+
+        /* BOTÓN IGUAL */
+        .btn-igual {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 50%, #E65100 100%);
+            color: #ffffff;
+            grid-column: span 2;
+            border: 2px solid #FF9800;
+            font-weight: 700;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+            font-size: 1.6rem;
+        }
+
+        .btn-igual:hover {
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.6);
+            transform: scale(1.08);
+        }
+
+        .btn-igual:active {
+            transform: scale(0.92);
+        }
+
+        /* BOTONES DE FUNCIONES AVANZADAS */
+        .grid-funciones {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .btn-func {
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 50%, #6A1B9A 100%);
+            color: #ffffff;
+            border: 2px solid #9C27B0;
+            font-size: 0.9rem;
+            height: 60px;
+            box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
+            font-weight: 700;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .btn-func:hover {
+            box-shadow: 0 6px 20px rgba(156, 39, 176, 0.5);
+            transform: scale(1.05);
+        }
+
+        .btn-func:active {
+            transform: scale(0.95);
+        }
+
+        /* Colores específicos por función */
+        .btn-func-primos {
+            background: linear-gradient(135deg, #9C27B0 0%, #7B1FA2 50%, #6A1B9A 100%);
+            border: 2px solid #9C27B0;
+            box-shadow: 0 4px 12px rgba(156, 39, 176, 0.3);
+        }
+
+        .btn-func-primos:hover {
+            box-shadow: 0 6px 20px rgba(156, 39, 176, 0.5);
+        }
+
+        .btn-func-fibonacci {
+            background: linear-gradient(135deg, #FF9800 0%, #F57C00 50%, #E65100 100%);
+            border: 2px solid #FF9800;
+            box-shadow: 0 4px 12px rgba(255, 152, 0, 0.3);
+        }
+
+        .btn-func-fibonacci:hover {
+            box-shadow: 0 6px 20px rgba(255, 152, 0, 0.5);
+        }
+
+        .btn-func-factores {
+            background: linear-gradient(135deg, #E91E63 0%, #C2185B 50%, #AD1457 100%);
+            border: 2px solid #E91E63;
+            box-shadow: 0 4px 12px rgba(233, 30, 99, 0.3);
+        }
+
+        .btn-func-factores:hover {
+            box-shadow: 0 6px 20px rgba(233, 30, 99, 0.5);
+        }
+
+        .btn-func-binario {
+            background: linear-gradient(135deg, #00BCD4 0%, #0097A7 50%, #00838F 100%);
+            border: 2px solid #00BCD4;
+            box-shadow: 0 4px 12px rgba(0, 188, 212, 0.3);
+        }
+
+        .btn-func-binario:hover {
+            box-shadow: 0 6px 20px rgba(0, 188, 212, 0.5);
+        }
+
+        .btn-func-full {
+            grid-column: span 2;
+        }
+
+        /* ESTILOS PARA FRACCIONES Y MATHPRINT */
+        .fraccion-display {
+            background: rgba(255, 255, 255, 0.9);
+            border: 2px solid var(--acento);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 10px 0;
+            text-align: center;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 1.1rem;
+            color: #1565C0;
+            min-height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .paso-simplificacion {
+            background: rgba(76, 175, 80, 0.1);
+            border-left: 4px solid #4CAF50;
+            padding: 12px;
+            margin: 10px 0;
+            border-radius: 5px;
+            font-family: 'Share Tech Mono', monospace;
+            font-size: 0.95rem;
+            color: #1a1a1a;
+        }
+
+        .paso-numero {
+            background: rgba(33, 150, 243, 0.2);
+            padding: 3px 8px;
+            border-radius: 4px;
+            font-weight: 700;
+            display: inline-block;
+            margin-right: 8px;
+            color: #1565C0;
+        }
+
+        .mcd-info {
+            background: rgba(156, 39, 176, 0.1);
+            border: 2px solid #9C27B0;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            font-weight: 700;
+            color: #6A1B9A;
+            text-align: center;
+        }
+
+        .mathprint-container {
+            background: rgba(255, 255, 255, 0.95);
+            border: 2px dashed var(--acento);
+            border-radius: 10px;
+            padding: 15px;
+            margin: 15px 0;
+            min-height: 60px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .mathprint-container mjx-container {
+            font-size: 1.3rem;
+        }
+
+        /* VISUALIZACIÓN DE FRACCIONES SIN MATHJAX */
+        .fraccion-visual {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 700;
+        }
+
+        .fraccion-visual-num {
+            font-size: 1.4rem;
+            color: #1565C0;
+            padding-bottom: 8px;
+        }
+
+        .fraccion-visual-line {
+            width: 50px;
+            height: 3px;
+            background: #1565C0;
+            margin: 0 5px;
+        }
+
+        .fraccion-visual-den {
+            font-size: 1.4rem;
+            color: #1565C0;
+            padding-top: 8px;
+        }
+
+        .fraccion-visual-grande {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .fraccion-visual-grande .fraccion-visual-line {
+            width: 70px;
+            height: 4px;
+            margin: 5px;
+        }
+
+        /* VISUALIZACIÓN DE FRACCIONES SIN MATHJAX */
+        .fraccion-visual {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 10px;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 700;
+        }
+
+        .fraccion-visual-num {
+            font-size: 1.4rem;
+            color: #1565C0;
+            padding-bottom: 8px;
+        }
+
+        .fraccion-visual-line {
+            width: 50px;
+            height: 3px;
+            background: #1565C0;
+            margin: 0 5px;
+        }
+
+        .fraccion-visual-den {
+            font-size: 1.4rem;
+            color: #1565C0;
+            padding-top: 8px;
+        }
+
+        .fraccion-visual-grande {
+            display: inline-flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 15px auto;
+            font-family: 'Share Tech Mono', monospace;
+            font-weight: 700;
+            font-size: 1.8rem;
+        }
+
+        .fraccion-visual-grande .fraccion-visual-line {
+            width: 70px;
+            height: 4px;
+            margin: 5px;
+        }
+
+        /* SOCIAL LINKS */
+        .social-links {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+            padding: 15px;
+            background: rgba(33, 150, 243, 0.08);
+            border-radius: 15px;
+            border: 2px solid var(--acento);
+        }
+
+        .social-links a {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            width: 45px;
+            height: 45px;
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            color: #ffffff;
+            border-radius: 50%;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-size: 1.3rem;
+            box-shadow: 0 4px 12px rgba(33, 150, 243, 0.3);
+        }
+
+        .social-links a:hover {
+            transform: scale(1.2) translateY(-5px);
+            box-shadow: 0 6px 20px rgba(33, 150, 243, 0.6);
+        }
+
+        .info-footer {
+            font-size: 0.85rem;
+            text-align: center;
+            margin-top: 15px;
+            color: #2196F3;
+            text-shadow: none;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+
+        /* MODAL PARA FUNCIONES */
+        .modal-custom {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-custom.show {
+            display: flex;
+        }
+
+        .modal-content-custom {
+            background: var(--superficie);
+            border: 3px solid var(--acento);
+            border-radius: 20px;
+            padding: 25px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 0 50px rgba(0, 255, 136, 0.5);
+            animation: slideIn 0.3s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .modal-header-custom {
+            color: var(--acento);
+            font-size: 1.3rem;
+            font-weight: 900;
+            margin-bottom: 15px;
+            text-align: center;
+            text-transform: uppercase;
+        }
+
+        .modal-close {
+            position: absolute;
+            top: 10px;
+            right: 15px;
+            font-size: 2rem;
+            cursor: pointer;
+            color: var(--acento);
+            background: none;
+            border: none;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 12px;
+            margin: 10px 0;
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--acento);
+            border-radius: 10px;
+            color: var(--texto);
+            font-size: 1rem;
+            font-family: 'Share Tech Mono', monospace;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            box-shadow: 0 0 15px rgba(0, 255, 136, 0.6);
+            background: rgba(0, 255, 136, 0.2);
+        }
+
+        .modal-button {
+            background: linear-gradient(135deg, var(--acento), var(--acento2));
+            color: #000000;
+            border: none;
+            padding: 12px 25px;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 900;
+            margin-top: 15px;
+            width: 100%;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+            text-transform: uppercase;
+        }
+
+        .modal-button:hover {
+            box-shadow: 0 0 25px rgba(0, 255, 136, 0.8);
+            transform: scale(1.05);
+        }
+
+        .resultado-modal {
+            background: rgba(0, 255, 136, 0.1);
+            border: 2px solid var(--acento2);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 15px;
+            color: #1565C0;
+            font-family: 'Share Tech Mono', monospace;
+            text-align: center;
+            min-height: 30px;
+            font-weight: 700;
+        }
+
+        /* TABS PARA PRIMOS */
+        .tabs-container {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            border-bottom: 2px solid var(--acento);
+        }
+
+        .tab-btn {
+            padding: 10px 15px;
+            background: transparent;
+            border: none;
+            color: var(--acento);
+            cursor: pointer;
+            font-weight: 700;
+            font-size: 0.9rem;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s ease;
+        }
+
+        .tab-btn.active {
+            color: #1565C0;
+            border-bottom-color: #1565C0;
+            background: rgba(33, 150, 243, 0.1);
+        }
+
+        .tab-btn:hover {
+            color: #1565C0;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        /* RESPONSIVO */
+        @media (max-width: 480px) {
+            .calc-card {
+                padding: 20px;
+                max-width: 100%;
+            }
+
+            .btn-calc {
+                height: 60px;
+                font-size: 1.2rem;
+            }
+
+            #pantalla {
+                font-size: 2.2rem;
+            }
+
+            .modal-content-custom {
+                width: 95%;
+                padding: 20px;
+            }
+        }
+    </style>
+
+</head>
+
+</head>
+
+<body>
+
+    <div class="container-main">
+        <div class="calc-card">
+
+            <div class="calc-header">🧮 Calculadora MECM</div>
+
+            <div class="display-box">
+                <div id="expresion"></div>
+                <div id="pantalla"></div>
+                <div id="resultado-creativo"></div>
+            </div>
+
+            <!-- TECLADO BÁSICO -->
+            <div class="grid-teclado">
+                <button class="btn-calc btn-c" onclick="limpiar()">C</button>
+                <button class="btn-calc btn-op" onclick="borrar()">⌫</button>
+                <button class="btn-calc btn-op" onclick="setOp('%')">%</button>
+                <button class="btn-calc btn-op" onclick="setOp('/')">÷</button>
+
+                <button class="btn-calc btn-num" onclick="num('7')">7</button>
+                <button class="btn-calc btn-num" onclick="num('8')">8</button>
+                <button class="btn-calc btn-num" onclick="num('9')">9</button>
+                <button class="btn-calc btn-op" onclick="setOp('*')">×</button>
+
+                <button class="btn-calc btn-num" onclick="num('4')">4</button>
+                <button class="btn-calc btn-num" onclick="num('5')">5</button>
+                <button class="btn-calc btn-num" onclick="num('6')">6</button>
+                <button class="btn-calc btn-op" onclick="setOp('-')">−</button>
+
+                <button class="btn-calc btn-num" onclick="num('1')">1</button>
+                <button class="btn-calc btn-num" onclick="num('2')">2</button>
+                <button class="btn-calc btn-num" onclick="num('3')">3</button>
+                <button class="btn-calc btn-op" onclick="setOp('+')">+</button>
+
+                <button class="btn-calc btn-num" style="grid-column: span 2;" onclick="num('0')">0</button>
+                <button class="btn-calc btn-num" onclick="punto()">.</button>
+                <button class="btn-calc btn-igual" onclick="igual()">=</button>
+            </div>
+
+            <!-- FUNCIONES AVANZADAS -->
+            <div class="grid-funciones">
+                <button class="btn-calc btn-func btn-func-primos" onclick="openPrimosModal()">🎯 Números Primos</button>
+                <button class="btn-calc btn-func btn-func-fibonacci" onclick="openFibonacciModal()">📊
+                    Fibonacci</button>
+                <button class="btn-calc btn-func btn-func-factores" onclick="openFactoresModal()">🔢 Factores</button>
+                <button class="btn-calc btn-func btn-func-binario" onclick="openBinarioModal()">💾 Binario</button>
+                <button class="btn-calc btn-func btn-func-full" onclick="openFraccionesModal()"
+                    style="background: linear-gradient(135deg, #FF6F00 0%, #E65100 50%, #D84315 100%); border: 2px solid #FF6F00; box-shadow: 0 4px 12px rgba(255, 111, 0, 0.3);">📐
+                    Fracciones & Simplificación</button>
+            </div>
+
+            <div class="info-footer">📚 Herramienta de Enseñanza Matemática 📚</div>
+        </div>
+
+        <!-- REDES SOCIALES -->
+        <div class="social-links">
+            <a href="https://www.facebook.com" target="_blank" title="Facebook"><i class="fab fa-facebook-f"></i></a>
+            <a href="https://www.twitter.com" target="_blank" title="Twitter"><i class="fab fa-twitter"></i></a>
+            <a href="https://www.instagram.com" target="_blank" title="Instagram"><i class="fab fa-instagram"></i></a>
+            <a href="https://www.github.com" target="_blank" title="GitHub"><i class="fab fa-github"></i></a>
+            <a href="https://www.linkedin.com" target="_blank" title="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+        </div>
+    </div>
+
+    <!-- MODALES PARA FUNCIONES AVANZADAS -->
+
+    <!-- MODAL NÚMEROS PRIMOS -->
+    <div id="primosModal" class="modal-custom">
+        <div class="modal-content-custom">
+            <button class="modal-close" onclick="closePrimosModal()">✕</button>
+            <div class="modal-header-custom">🎯 Números Primos</div>
+
+            <!-- TABS -->
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchPrimosTab('tab1')">Hasta un Número</button>
+                <button class="tab-btn" onclick="switchPrimosTab('tab2')">Primeros N Primos</button>
+            </div>
+
+            <!-- TAB 1: PRIMOS HASTA UN NÚMERO -->
+            <div id="tab1" class="tab-content active">
+                <label style="color: var(--acento); font-weight: 700;">Buscar primos hasta:</label>
+                <input type="number" id="limitePrimos" class="modal-input" placeholder="Ej: 100" min="2" value="100">
+                <button class="modal-button" onclick="generarPrimosHasta()">Generar Primos</button>
+                <div class="resultado-modal" id="resultadoPrimos"></div>
+            </div>
+
+            <!-- TAB 2: PRIMEROS N PRIMOS -->
+            <div id="tab2" class="tab-content">
+                <label style="color: var(--acento); font-weight: 700;">Cantidad de primos:</label>
+                <input type="number" id="cantidadPrimos" class="modal-input" placeholder="Ej: 100" min="1" value="100">
+                <button class="modal-button" onclick="generarPrimerosPrimos()">Generar Primos</button>
+                <div class="resultado-modal" id="resultadoPrimeros"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL FIBONACCI -->
+    <div id="fibonacciModal" class="modal-custom">
+        <div class="modal-content-custom">
+            <button class="modal-close" onclick="closeFibonacciModal()">✕</button>
+            <div class="modal-header-custom">📊 Sucesión Fibonacci</div>
+            <label style="color: var(--acento); font-weight: 700;">Cantidad de números:</label>
+            <input type="number" id="cantidadFibonacci" class="modal-input" placeholder="Ej: 10" min="1" value="10">
+            <button class="modal-button" onclick="generarFibonacci()">Generar Fibonacci</button>
+            <div class="resultado-modal" id="resultadoFibonacci"></div>
+        </div>
+    </div>
+
+    <!-- MODAL FACTORES -->
+    <div id="factoresModal" class="modal-custom">
+        <div class="modal-content-custom">
+            <button class="modal-close" onclick="closeFactoresModal()">✕</button>
+            <div class="modal-header-custom">🔢 Descomposición en Factores</div>
+            <label style="color: var(--acento); font-weight: 700;">Número a descomponer:</label>
+            <input type="number" id="numeroFactores" class="modal-input" placeholder="Ej: 24" min="1">
+            <button class="modal-button" onclick="generarFactores()">Descomponer</button>
+            <div class="resultado-modal" id="resultadoFactores"></div>
+        </div>
+    </div>
+
+    <!-- MODAL BINARIO -->
+    <div id="binarioModal" class="modal-custom">
+        <div class="modal-content-custom">
+            <button class="modal-close" onclick="closeBinarioModal()">✕</button>
+            <div class="modal-header-custom">💾 Conversión Binaria</div>
+            <label style="color: var(--acento); font-weight: 700;">Número decimal:</label>
+            <input type="number" id="numeroDecimal" class="modal-input" placeholder="Ej: 42" min="0">
+            <button class="modal-button" onclick="convertirBinario()">Convertir</button>
+            <div class="resultado-modal" id="resultadoBinario"></div>
+        </div>
+    </div>
+
+    <!-- MODAL FRACCIONES CON SIMPLIFICACIÓN PASO A PASO -->
+    <div id="fraccionesModal" class="modal-custom">
+        <div class="modal-content-custom" style="max-width: 600px;">
+            <button class="modal-close" onclick="closeFraccionesModal()">✕</button>
+            <div class="modal-header-custom">📐 Fracciones & Simplificación</div>
+
+            <!-- TABS PARA FRACCIONES -->
+            <div class="tabs-container">
+                <button class="tab-btn active" onclick="switchFraccionTab('tab-simplify')">Simplificación</button>
+                <button class="tab-btn" onclick="switchFraccionTab('tab-operations')">Operaciones</button>
+                <button class="tab-btn" onclick="switchFraccionTab('tab-decimal')">Decimal ↔ Fracción</button>
+            </div>
+
+            <!-- TAB 1: SIMPLIFICACIÓN PASO A PASO -->
+            <div id="tab-simplify" class="tab-content active">
+                <label style="color: var(--acento); font-weight: 700;">📐 Simplificar Fracción:</label>
+                <div style="display: flex; gap: 10px; margin: 10px 0;">
+                    <input type="number" id="numerador" class="modal-input" placeholder="Numerador" min="1"
+                        style="flex: 1;">
+                    <div style="color: var(--acento); font-weight: 900; font-size: 1.5rem;">─</div>
+                    <input type="number" id="denominador" class="modal-input" placeholder="Denominador" min="1"
+                        style="flex: 1;">
+                </div>
+                <button class="modal-button" onclick="simplificarFraccion()">Simplificar</button>
+                <div id="resultadoSimplificacion"></div>
+            </div>
+
+            <!-- TAB 2: OPERACIONES CON FRACCIONES -->
+            <div id="tab-operations" class="tab-content">
+                <label style="color: var(--acento); font-weight: 700;">Primera Fracción:</label>
+                <div style="display: flex; gap: 10px; margin: 10px 0;">
+                    <input type="number" id="num1" class="modal-input" placeholder="Numerador" min="1" style="flex: 1;">
+                    <div style="color: var(--acento); font-weight: 900; font-size: 1.5rem;">─</div>
+                    <input type="number" id="den1" class="modal-input" placeholder="Denominador" min="1"
+                        style="flex: 1;">
+                </div>
+
+                <label style="color: var(--acento); font-weight: 700; margin-top: 10px;">Operación:</label>
+                <select id="operacionFraccion" class="modal-input" style="cursor: pointer;">
+                    <option value="+">Suma (+)</option>
+                    <option value="-">Resta (−)</option>
+                    <option value="*">Multiplicación (×)</option>
+                    <option value="/">División (÷)</option>
+                </select>
+
+                <label style="color: var(--acento); font-weight: 700; margin-top: 10px;">Segunda Fracción:</label>
+                <div style="display: flex; gap: 10px; margin: 10px 0;">
+                    <input type="number" id="num2" class="modal-input" placeholder="Numerador" min="1" style="flex: 1;">
+                    <div style="color: var(--acento); font-weight: 900; font-size: 1.5rem;">─</div>
+                    <input type="number" id="den2" class="modal-input" placeholder="Denominador" min="1"
+                        style="flex: 1;">
+                </div>
+
+                <button class="modal-button" onclick="operarFracciones()">Calcular Operación</button>
+                <div id="resultadoOperaciones"></div>
+            </div>
+
+            <!-- TAB 3: CONVERSIÓN DECIMAL-FRACCIÓN -->
+            <div id="tab-decimal" class="tab-content">
+                <!-- OPCIÓN 1: DECIMAL A FRACCIÓN -->
+                <div
+                    style="background: rgba(33, 150, 243, 0.05); border: 2px solid #2196F3; border-radius: 10px; padding: 15px; margin-bottom: 15px;">
+                    <label style="color: var(--acento); font-weight: 700; display: block; margin-bottom: 8px;">➡️
+                        DECIMAL → FRACCIÓN</label>
+                    <label style="font-size: 0.9rem; color: #666;">Ingresa un número decimal (ej: 0.75, 0.5,
+                        3.25):</label>
+                    <input type="number" id="numeroDecimalConv" class="modal-input" placeholder="Ej: 0.75" step="0.01"
+                        style="margin: 8px 0;">
+                    <button class="modal-button" onclick="convertirDecimalAFraccion()">Calcular</button>
+                </div>
+
+                <!-- OPCIÓN 2: FRACCIÓN A DECIMAL -->
+                <div
+                    style="background: rgba(76, 175, 80, 0.05); border: 2px solid #4CAF50; border-radius: 10px; padding: 15px;">
+                    <label style="color: #2E7D32; font-weight: 700; display: block; margin-bottom: 8px;">⬅️ FRACCIÓN →
+                        DECIMAL</label>
+                    <label style="font-size: 0.9rem; color: #666;">Ingresa numerador y denominador:</label>
+                    <div style="display: flex; gap: 10px; margin: 10px 0;">
+                        <input type="number" id="numConv" class="modal-input" placeholder="Numerador" min="1"
+                            style="flex: 1;">
+                        <div style="color: #4CAF50; font-weight: 900; font-size: 1.5rem; padding: 8px 5px;">─</div>
+                        <input type="number" id="denConv" class="modal-input" placeholder="Denominador" min="1"
+                            style="flex: 1;">
+                    </div>
+                    <button class="modal-button" onclick="convertirFraccionADecimal()"
+                        style="background: linear-gradient(135deg, #4CAF50, #2E7D32); margin-top: 8px;">Calcular</button>
+                </div>
+
+                <div id="resultadoConversion" style="margin-top: 15px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let a = '', b = '', op = '', reset = false;
+
+        const p = document.getElementById('pantalla');
+        const e = document.getElementById('expresion');
+        const r = document.getElementById('resultado-creativo');
+
+        function render() {
+            // Display vacío al iniciar, no muestra "0"
+            if (op === '') {
+                p.innerText = a || '';
+            } else {
+                p.innerText = b || '';
+            }
+            e.innerText = op === '' ? '' : `${a} ${op} ${b}`;
+        }
+
+        function num(n) {
+            if (reset) { a = ''; b = ''; op = ''; reset = false; r.innerText = ''; }
+            if (op === '') a += n; else b += n;
+            render();
+        }
+
+        function punto() {
+            if (op === '') { if (!a.includes('.')) a += (a === '' ? '0.' : '.'); }
+            else { if (!b.includes('.')) b += (b === '' ? '0.' : '.'); }
+            render();
+        }
+
+        function setOp(o) {
+            if (a === '') a = '0';
+            if (b !== '') igual();
+            op = o; reset = false;
+            render();
+        }
+
+        function igual() {
+            if (a === '' || b === '' || op === '') return;
+            let res = 0;
+            let n1 = parseFloat(a), n2 = parseFloat(b);
+            switch (op) {
+                case '+': res = n1 + n2; break;
+                case '-': res = n1 - n2; break;
+                case '*': res = n1 * n2; break;
+                case '/': res = n2 !== 0 ? n1 / n2 : 'Error'; break;
+                case '%': res = n1 % n2; break;
+            }
+
+            // RESULTADO CREATIVO
+            if (typeof res === 'number') {
+                r.innerText = `✨ Resultado: ${res}`;
+            } else {
+                r.innerText = `⚠️ ${res}`;
+            }
+
+            a = String(res); b = ''; op = ''; reset = true;
+            render();
+        }
+
+        function limpiar() {
+            a = ''; b = ''; op = ''; reset = false;
+            r.innerText = '';
+            render();
+        }
+
+        function borrar() {
+            if (op === '') a = a.slice(0, -1); else b = b.slice(0, -1);
+            render();
+        }
+
+        // ========== FUNCIONES AVANZADAS ==========
+
+        // NÚMEROS PRIMOS
+        function openPrimosModal() { document.getElementById('primosModal').classList.add('show'); }
+        function closePrimosModal() { document.getElementById('primosModal').classList.remove('show'); }
+
+        function switchPrimosTab(tabId) {
+            // Ocultar todos los tabs
+            document.getElementById('tab1').classList.remove('active');
+            document.getElementById('tab2').classList.remove('active');
+
+            // Ocultar todos los botones
+            document.querySelectorAll('.tabs-container .tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            // Mostrar el tab seleccionado
+            document.getElementById(tabId).classList.add('active');
+
+            // Marcar el botón como activo
+            event.target.classList.add('active');
+        }
+
+        function esPrimo(n) {
+            if (n < 2) return false;
+            for (let i = 2; i <= Math.sqrt(n); i++) {
+                if (n % i === 0) return false;
+            }
+            return true;
+        }
+
+        // VERSION 1: Primos hasta un número límite
+        function generarPrimosHasta() {
+            const limite = parseInt(document.getElementById("limitePrimos").value);
+            if (isNaN(limite) || limite < 2) {
+                document.getElementById("resultadoPrimos").innerText = "⚠️ Ingresa un número válido (≥2)";
+                return;
+            }
+            const primos = [];
+            for (let i = 2; i <= limite; i++) {
+                if (esPrimo(i)) primos.push(i);
+            }
+            document.getElementById("resultadoPrimos").innerText =
+                primos.length > 0 ? `✨ ${primos.length} primos encontrados hasta ${limite}:\n${primos.join(", ")}` : "❌ No hay números primos.";
+        }
+
+        // VERSION 2: Los primeros N números primos
+        function generarPrimerosPrimos() {
+            const cantidad = parseInt(document.getElementById("cantidadPrimos").value);
+            if (isNaN(cantidad) || cantidad < 1) {
+                document.getElementById("resultadoPrimeros").innerText = "⚠️ Ingresa un número válido (≥1)";
+                return;
+            }
+            const primos = [];
+            let n = 2;
+            while (primos.length < cantidad) {
+                if (esPrimo(n)) {
+                    primos.push(n);
+                }
+                n++;
+            }
+            document.getElementById("resultadoPrimeros").innerText =
+                `✨ Los primeros ${cantidad} números primos:\n${primos.join(", ")}`;
+        }
+
+        // FIBONACCI
+        function openFibonacciModal() { document.getElementById('fibonacciModal').classList.add('show'); }
+        function closeFibonacciModal() { document.getElementById('fibonacciModal').classList.remove('show'); }
+
+        function generarFibonacci() {
+            const cantidad = parseInt(document.getElementById("cantidadFibonacci").value);
+            if (isNaN(cantidad) || cantidad < 1) {
+                document.getElementById("resultadoFibonacci").innerText = "⚠️ Ingresa un número válido (≥1)";
+                return;
+            }
+            const fib = [0, 1];
+            for (let i = 2; i < cantidad; i++) {
+                fib.push(fib[i - 1] + fib[i - 2]);
+            }
+            document.getElementById("resultadoFibonacci").innerText =
+                `📊 Secuencia (${cantidad} términos):\n${fib.slice(0, cantidad).join(", ")}`;
+        }
+
+        // FACTORES PRIMOS
+        function openFactoresModal() { document.getElementById('factoresModal').classList.add('show'); }
+        function closeFactoresModal() { document.getElementById('factoresModal').classList.remove('show'); }
+
+        function generarFactores() {
+            const num = parseInt(document.getElementById("numeroFactores").value);
+            if (isNaN(num) || num < 1) {
+                document.getElementById("resultadoFactores").innerText = "⚠️ Ingresa un número válido";
+                return;
+            }
+            let n = num;
+            const factores = [];
+            for (let i = 2; i <= n; i++) {
+                while (n % i === 0) {
+                    factores.push(i);
+                    n /= i;
+                }
+            }
+            const resultado = factores.length > 0 ? factores.join(" × ") : num;
+            document.getElementById("resultadoFactores").innerText =
+                `🔢 ${num} = ${resultado}`;
+        }
+
+        // CONVERSIÓN BINARIA
+        function openBinarioModal() { document.getElementById('binarioModal').classList.add('show'); }
+        function closeBinarioModal() { document.getElementById('binarioModal').classList.remove('show'); }
+
+        function convertirBinario() {
+            const num = parseInt(document.getElementById("numeroDecimal").value);
+            if (isNaN(num) || num < 0) {
+                document.getElementById("resultadoBinario").innerText = "⚠️ Ingresa un número válido (≥0)";
+                return;
+            }
+            const binario = num.toString(2);
+            document.getElementById("resultadoBinario").innerText =
+                `💾 ${num} (decimal) = ${binario} (binario)`;
+        }
+
+        // Cerrar modales al hacer clic fuera
+        window.onclick = function (event) {
+            const primosModal = document.getElementById('primosModal');
+            const fibonacciModal = document.getElementById('fibonacciModal');
+            const factoresModal = document.getElementById('factoresModal');
+            const binarioModal = document.getElementById('binarioModal');
+            const fraccionesModal = document.getElementById('fraccionesModal');
+
+            if (event.target === primosModal) closePrimosModal();
+            if (event.target === fibonacciModal) closeFibonacciModal();
+            if (event.target === factoresModal) closeFactoresModal();
+            if (event.target === binarioModal) closeBinarioModal();
+            if (event.target === fraccionesModal) closeFraccionesModal();
+        }
+
+        // ========== FUNCIONES DE FRACCIONES ==========
+
+        // Función auxiliar: Máximo Común Divisor (MCD)
+        function mcd(a, b) {
+            let steps = [];
+            let x = a, y = b;
+            while (b !== 0) {
+                steps.push(`${a} ÷ ${b} = ${Math.floor(a / b)} residuo ${a % b}`);
+                let temp = b;
+                b = a % b;
+                a = temp;
+            }
+            return { resultado: a, pasos: steps };
+        }
+
+        // Función auxiliar: Mínimo Común Múltiplo (MCM)
+        function mcm(a, b) {
+            return (a * b) / mcd(a, b).resultado;
+        }
+
+        // MODAL FRACCIONES
+        function openFraccionesModal() {
+            document.getElementById('fraccionesModal').classList.add('show');
+        }
+
+        function closeFraccionesModal() {
+            document.getElementById('fraccionesModal').classList.remove('show');
+        }
+
+        function switchFraccionTab(tabId) {
+            document.querySelectorAll('#fraccionesModal .tab-content').forEach(tab => tab.classList.remove('active'));
+            document.querySelectorAll('#fraccionesModal .tab-btn').forEach(btn => btn.classList.remove('active'));
+
+            document.getElementById(tabId).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        // SIMPLIFICACIÓN DE FRACCIONES - PASO A PASO
+        function simplificarFraccion() {
+            const num = parseInt(document.getElementById("numerador").value);
+            const den = parseInt(document.getElementById("denominador").value);
+            const resultado = document.getElementById("resultadoSimplificacion");
+
+            if (isNaN(num) || isNaN(den) || den === 0) {
+                resultado.innerHTML = `<div class="paso-simplificacion">⚠️ Ingresa valores válidos (denominador ≠ 0)</div>`;
+                return;
+            }
+
+            // Calcular MCD
+            const mcdResult = mcd(num, den);
+            const divisor = mcdResult.resultado;
+            const numSimplificado = num / divisor;
+            const denSimplificado = den / divisor;
+
+            // Mostrar proceso
+            let html = `
+                <div class="mcd-info">
+                    🔍 Buscando el MCD de ${num} y ${den}...
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 1:</span> Algoritmo de Euclides:<br>
+                    ${mcdResult.pasos.map((p, i) => `&nbsp;&nbsp;${i + 1}. ${p}`).join('<br>')}
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 2:</span> MCD encontrado: <strong style="color: #C0392B;">${divisor}</strong>
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 3:</span> Dividir numerador y denominador por ${divisor}:<br>
+                    <strong>${num} ÷ ${divisor} = ${numSimplificado}</strong><br>
+                    <strong>${den} ÷ ${divisor} = ${denSimplificado}</strong>
+                </div>
+                <div style="text-align: center; margin: 15px 0;">
+                    <strong style="font-size: 1.8rem; color: #1565C0;">
+                        ${num}<br>
+                        <span style="display: block; width: 80px; height: 4px; background: #1565C0; margin: 8px auto;"></span>
+                        ${den}
+                    </strong>
+                    <strong style="font-size: 1.8rem; margin: 0 15px; color: #2E7D32;">= </strong>
+                    <strong style="font-size: 1.8rem; color: #1565C0;">
+                        ${numSimplificado}<br>
+                        <span style="display: block; width: 80px; height: 4px; background: #1565C0; margin: 8px auto;"></span>
+                        ${denSimplificado}
+                    </strong>
+                </div>
+                <div class="mcd-info" style="background: rgba(76, 175, 80, 0.2); border-color: #4CAF50; color: #2E7D32;">
+                    ✨ Fracción simplificada: <strong>${numSimplificado}/${denSimplificado}</strong>
+                </div>
+            `;
+            resultado.innerHTML = html;
+        }
+
+        // OPERACIONES CON FRACCIONES
+        function operarFracciones() {
+            const num1 = parseInt(document.getElementById("num1").value);
+            const den1 = parseInt(document.getElementById("den1").value);
+            const num2 = parseInt(document.getElementById("num2").value);
+            const den2 = parseInt(document.getElementById("den2").value);
+            const op = document.getElementById("operacionFraccion").value;
+            const resultado = document.getElementById("resultadoOperaciones");
+
+            if (isNaN(num1) || isNaN(den1) || isNaN(num2) || isNaN(den2) || den1 === 0 || den2 === 0) {
+                resultado.innerHTML = `<div class="paso-simplificacion">⚠️ Ingresa valores válidos</div>`;
+                return;
+            }
+
+            let numResultado, denResultado, pasoOperacion, pasoExplicacion;
+            let opSymbol = op === '+' ? '+' : op === '-' ? '−' : op === '*' ? '×' : '÷';
+
+            if (op === '+' || op === '-') {
+                // SUMA Y RESTA: Necesitamos MCM
+                const mcdVal = mcd(den1, den2).resultado;
+                const mcmVal = (den1 * den2) / mcdVal;
+                const factor1 = mcmVal / den1;
+                const factor2 = mcmVal / den2;
+
+                pasoExplicacion = `
+                    <div class="paso-simplificacion">
+                        <span class="paso-numero">Paso 1:</span> Encontrar denominador común (MCM de ${den1} y ${den2} = ${mcmVal})
+                    </div>
+                    <div class="paso-simplificacion">
+                        <span class="paso-numero">Paso 2:</span> Amplificar fracciones:<br>
+                        Primer fracción: ${num1}/${den1} × ${factor1}/${factor1} = ${num1 * factor1}/${mcmVal}<br>
+                        Segunda fracción: ${num2}/${den2} × ${factor2}/${factor2} = ${num2 * factor2}/${mcmVal}
+                    </div>
+                `;
+
+                numResultado = op === '+' ?
+                    (num1 * factor1 + num2 * factor2) :
+                    (num1 * factor1 - num2 * factor2);
+                denResultado = mcmVal;
+                pasoOperacion = `${num1 * factor1}/${mcmVal} ${op === '+' ? '+' : '−'} ${num2 * factor2}/${mcmVal} = ${numResultado}/${denResultado}`;
+
+            } else if (op === '*') {
+                // MULTIPLICACIÓN
+                numResultado = num1 * num2;
+                denResultado = den1 * den2;
+                pasoExplicacion = `
+                    <div class="paso-simplificacion">
+                        <span class="paso-numero">Paso 1:</span> Multiplicar numeradores: ${num1} × ${num2} = ${numResultado}
+                    </div>
+                    <div class="paso-simplificacion">
+                        <span class="paso-numero">Paso 2:</span> Multiplicar denominadores: ${den1} × ${den2} = ${denResultado}
+                    </div>
+                `;
+                pasoOperacion = `${num1}/${den1} × ${num2}/${den2} = ${numResultado}/${denResultado}`;
+
+            } else if (op === '/') {
+                // DIVISIÓN
+                numResultado = num1 * den2;
+                denResultado = den1 * num2;
+                pasoExplicacion = `
+                    <div class="paso-simplificacion">
+                        <span class="paso-numero">Paso 1:</span> Multiplicar por el inverso: ${num1}/${den1} × ${den2}/${num2}
+                    </div>
+                `;
+                pasoOperacion = `${num1}/${den1} ÷ ${num2}/${den2} = ${numResultado}/${denResultado}`;
+            }
+
+            // Simplificar resultado
+            const mcdFinal = mcd(Math.abs(numResultado), Math.abs(denResultado)).resultado;
+            const numFinal = numResultado / mcdFinal;
+            const denFinal = denResultado / mcdFinal;
+
+            let html = `
+                ${pasoExplicacion}
+                <div style="text-align: center; margin: 15px 0; background: rgba(255, 255, 255, 0.8); padding: 10px; border-radius: 8px;">
+                    <strong style="font-size: 1.3rem; color: #1565C0;">
+                        ${pasoOperacion}
+                    </strong>
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 3:</span> Simplificar (MCD = ${mcdFinal}):<br>
+                    ${numResultado}/${denResultado} = ${numFinal}/${denFinal}
+                </div>
+                <div class="mcd-info" style="background: rgba(76, 175, 80, 0.2); border-color: #4CAF50; color: #2E7D32;">
+                    ✨ Resultado final: <strong>${numFinal}/${denFinal}</strong>
+                </div>
+            `;
+            resultado.innerHTML = html;
+        }
+
+        // CONVERSIÓN DECIMAL A FRACCIÓN
+        function convertirDecimalAFraccion() {
+            const numero = parseFloat(document.getElementById("numeroDecimalConv").value);
+            const resultado = document.getElementById("resultadoConversion");
+
+            if (isNaN(numero)) {
+                resultado.innerHTML = `<div class="paso-simplificacion">⚠️ Ingresa un número válido</div>`;
+                return;
+            }
+
+            // Obtener decimales
+            const str = numero.toString();
+            const decimales = str.split('.')[1] ? str.split('.')[1].length : 0;
+            const denominador = Math.pow(10, decimales);
+            const numerador = Math.round(numero * denominador);
+
+            // Simplificar
+            const mcdVal = mcd(Math.abs(numerador), denominador).resultado;
+            const numSimplificado = numerador / mcdVal;
+            const denSimplificado = denominador / mcdVal;
+
+            let html = `
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 1:</span> Cantidad de decimales: <strong>${decimales}</strong>
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 2:</span> Denominador inicial: 10^${decimales} = ${denominador}
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 3:</span> Fracción inicial: ${numerador}/${denominador}
+                </div>
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 4:</span> Simplificar por MCD(${numerador}, ${denominador}) = ${mcdVal}
+                </div>
+                <div style="text-align: center; margin: 15px 0; background: rgba(33, 150, 243, 0.1); padding: 15px; border-radius: 8px;">
+                    <strong style="font-size: 1.4rem; color: #1565C0;">
+                        ${numero} = ${numSimplificado}/${denSimplificado}
+                    </strong>
+                </div>
+                <div class="mcd-info" style="background: rgba(76, 175, 80, 0.2); border-color: #4CAF50; color: #2E7D32;">
+                    ✨ Resultado: <strong>${numSimplificado}/${denSimplificado}</strong>
+                </div>
+            `;
+            resultado.innerHTML = html;
+        }
+
+        // CONVERSIÓN FRACCIÓN A DECIMAL
+        function convertirFraccionADecimal() {
+            const num = parseInt(document.getElementById("numConv").value);
+            const den = parseInt(document.getElementById("denConv").value);
+            const resultado = document.getElementById("resultadoConversion");
+
+            if (isNaN(num) || isNaN(den) || den === 0) {
+                resultado.innerHTML = `<div class="paso-simplificacion">⚠️ Ingresa una fracción válida (denominador ≠ 0)</div>`;
+                return;
+            }
+
+            const decimal = num / den;
+            const decimalRedondeado = decimal.toFixed(10).replace(/0+$/, '').replace(/\.$/, '');
+
+            let html = `
+                <div class="paso-simplificacion">
+                    <span class="paso-numero">Paso 1:</span> Dividir numerador entre denominador: ${num} ÷ ${den}
+                </div>
+                <div style="text-align: center; margin: 15px 0; background: rgba(76, 175, 80, 0.1); padding: 15px; border-radius: 8px;">
+                    <strong style="font-size: 1.4rem; color: #2E7D32;">
+                        ${num}/${den} = ${decimalRedondeado}
+                    </strong>
+                </div>
+            `;
+            resultado.innerHTML = html;
+        }
+
+        // Cerrar modal de fracciones al hacer clic fuera
+        window.onclick = function (event) {
+            const primosModal = document.getElementById('primosModal');
+            const fibonacciModal = document.getElementById('fibonacciModal');
+            const factoresModal = document.getElementById('factoresModal');
+            const binarioModal = document.getElementById('binarioModal');
+            const fraccionesModal = document.getElementById('fraccionesModal');
+
+            if (event.target === primosModal) closePrimosModal();
+            if (event.target === fibonacciModal) closeFibonacciModal();
+            if (event.target === factoresModal) closeFactoresModal();
+            if (event.target === binarioModal) closeBinarioModal();
+            if (event.target === fraccionesModal) closeFraccionesModal();
+        }
+    </script>
+
+</body>
+
+</html>
